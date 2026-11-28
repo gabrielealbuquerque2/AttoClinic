@@ -5,7 +5,7 @@ const router = express.Router();
 
 // Registrar entrada ou saída de material
 router.post("/registrar", async (req, res) => {
-    let conexao;
+    let conexao; // armazena uma conexao especifica com o banco de dados
 
     try {
         const {
@@ -15,7 +15,7 @@ router.post("/registrar", async (req, res) => {
             data_movimentacao,
             motivo,
             observacao
-        } = req.body;
+        } = req.body;  // recebe os dados do front
 
         // Verifica os campos obrigatórios
         if (
@@ -46,22 +46,22 @@ router.post("/registrar", async (req, res) => {
             });
         }
 
-        conexao = await db.getConnection();
+        conexao = await db.getConnection(); // solicita a conexao com banco de dados
 
-        // Inicia a transação
+        // Inicia a transação, que sao varias operaçoes confirmadas juntas (atualizar qtd, registrar mov)
         await conexao.beginTransaction();
 
-        // Busca o material e bloqueia o registro durante a operação
+        // Busca o material
         const [materiais] = await conexao.execute(
             `SELECT qtd_disponivel
              FROM material
              WHERE id_material = ?
-             FOR UPDATE`,
+             FOR UPDATE`,  // bloqueia o registro durante a operação, pra 2 pessoas nao alterarem juntas
             [id_material]
         );
 
         if (materiais.length === 0) {
-            await conexao.rollback();
+            await conexao.rollback();  // desfaz a transacao se for 0
 
             return res.status(404).json({
                 error: "Material não encontrado"
@@ -71,7 +71,7 @@ router.post("/registrar", async (req, res) => {
         const quantidadeAtual = Number(materiais[0].qtd_disponivel);
         const quantidadeMovimentada = Number(quantidade);
 
-        let novaQuantidade;
+        let novaQuantidade;  // vai armazenar o resultado da operacao
 
         // Calcula a nova quantidade disponível
         if (tipo_movimentacao === "Entrada") {
@@ -118,7 +118,7 @@ router.post("/registrar", async (req, res) => {
             ]
         );
 
-        // Confirma as operações
+        // Confirma as operações (qtd de material, historico mov)
         await conexao.commit();
 
         res.status(201).json({
@@ -128,8 +128,8 @@ router.post("/registrar", async (req, res) => {
         });
 
     } catch (error) {
-        if (conexao) {
-            await conexao.rollback();
+        if (conexao) {  // se tiver conexao
+            await conexao.rollback(); // desfaz as operacoes, pq deu erro
         }
 
         console.error(error);
@@ -140,18 +140,15 @@ router.post("/registrar", async (req, res) => {
 
     } finally {
         if (conexao) {
-            conexao.release();
+            conexao.release();  // libera a conexao com o banco
         }
     }
 });
 
 // Buscar histórico de movimentações
-
-router.get("/historico", async (req, res) => {
+router.get("/historico", async (req, res) => {  // res permite enviar uma resposta ao front
     try {
-        const { id_material } = req.query;
-
-        let sql = `
+        const sql = `
             SELECT
                 movimentacao_estoque.id_movimentacao,
                 movimentacao_estoque.id_material,
@@ -167,24 +164,13 @@ router.get("/historico", async (req, res) => {
             INNER JOIN material
                 ON movimentacao_estoque.id_material = material.id_material
 
-            WHERE 1 = 1
-        `;
-
-        const valores = [];
-
-        if (id_material) {
-            sql += " AND movimentacao_estoque.id_material = ?";
-            valores.push(id_material);
-        }
-
-        sql += `
             ORDER BY movimentacao_estoque.data_movimentacao DESC,
                      movimentacao_estoque.id_movimentacao DESC
         `;
 
-        const [rows] = await db.execute(sql, valores);
+        const [rows] = await db.execute(sql);  // envia a consulta sql ao banco e armazena o resultado em rows
 
-        res.json(rows);
+        res.json(rows); // envia ao front
 
     } catch (error) {
         console.error(error);

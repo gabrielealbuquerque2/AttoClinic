@@ -15,10 +15,7 @@ export default function Cadastro() {
   const [senha, setSenha] = useState('');
   const [confirmarSenha, setConfirmarSenha] = useState('');
   const [error, setError] = useState('');
-  const [salvando, setSalvando] = useState(false);
-
-  // Guarda a conta caso o Firebase cadastre, mas o mysql apresente algum erro
-  const [usuarioFirebasePendente, setUsuarioFirebasePendente] = useState(null);
+  const [salvando, setSalvando] = useState(false);  // impede duplo clique, enquanto é true o botao fica desabilitado
 
   const handleCadastro = async (e) => {
     e.preventDefault();
@@ -36,36 +33,28 @@ export default function Cadastro() {
 
     setSalvando(true);
 
-    try {
-      let usuario = usuarioFirebasePendente;
+  try {
+    // cria a conta no Firebase
+    const conta = await createUserWithEmailAndPassword(auth, email, senha);
+    const usuario = conta.user;
 
-      // cria a conta no Firebase, caso ainda não tenha sido criada
-      if (!usuario) {
-        const conta = await createUserWithEmailAndPassword(auth, email, senha);
+    // Atualiza o nome no Firebase
+    await updateProfile(usuario, {
+      displayName: nome.trim()
+    });
 
-        usuario = conta.user;
-        setUsuarioFirebasePendente(usuario);
-      }
+    // Salva os dados do usuário no MySQL
+    await api.post('/usuarios/post', {
+      nome: nome.trim(),
+      email: email.trim(),
+      perfil: funcao,
+      firebase_uid: usuario.uid
+    });
 
-      // Atualiza o nome no Firebase
-      await updateProfile(usuario, {
-        displayName: nome.trim()
-      });
+    alert('Cadastro realizado com sucesso!');
+    navigate('/login');
 
-      // Salva os dados do usuário no MySQL
-      await api.post('/usuarios/post', {
-        nome: nome.trim(),
-        email: email.trim(),
-        perfil: funcao,
-        firebase_uid: usuario.uid
-      });
-
-      setUsuarioFirebasePendente(null);
-
-      alert('Cadastro realizado com sucesso!');
-      navigate('/login');
-
-    } catch (error) {
+  } catch (error) {
       if (error.response) {  // erro retornado do back, mostra msg do servidor
         setError(mensagemDeErro(error, 'Erro ao salvar os dados no banco.'));
       } else { // erro sem resposta http, mostra msg do proprio erro
@@ -105,7 +94,6 @@ export default function Cadastro() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Digite seu e-mail"
-            disabled={!!usuarioFirebasePendente}
             required
           />
         </Form.Group>
@@ -130,7 +118,6 @@ export default function Cadastro() {
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
             placeholder="Digite sua senha"
-            disabled={!!usuarioFirebasePendente}
             required
           />
         </Form.Group>
@@ -142,7 +129,6 @@ export default function Cadastro() {
             value={confirmarSenha}
             onChange={(e) => setConfirmarSenha(e.target.value)}
             placeholder="Confirme sua senha"
-            disabled={!!usuarioFirebasePendente}
             required
           />
         </Form.Group>

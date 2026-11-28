@@ -24,9 +24,9 @@ const router = criarCrud(
 );
 
 // filtro status
-router.get("/lista", async (req, res) => {
+router.get("/lista", async (req, res) => {  // rota de busca dos materiais cadastrados
     try {
-        const { status } = req.query;
+        const { status } = req.query;  // parametro (filtro) enviado pela URL
 
         let sql = `SELECT * FROM (
                 SELECT
@@ -62,17 +62,17 @@ router.get("/lista", async (req, res) => {
 
             WHERE 1 = 1 `;
 
-        const valores = [];
+        const valores = []; // vai guardar os valores que serao enviados aos parametros sql
 
-        if (status && status !== "Todos os status") {
-            sql += " AND status = ?";
-            valores.push(status);
+        if (status && status !== "Todos os status") {  // verifica se selecionou filtro
+            sql += " AND status = ?";  // add o comando sql
+            valores.push(status); // add no array
         }
 
         sql += " ORDER BY nome";
 
-        const [rows] = await db.execute(sql, valores);
-        res.json(rows);
+        const [rows] = await db.execute(sql, valores); // rows recebe os materiais encontrados
+        res.json(rows); // envia ao front em formato json
 
     } catch (error) {
         console.error(error);
@@ -117,8 +117,8 @@ router.get("/resumo", async (req, res) => {
 
             FROM material`);
 
-        res.json({
-            total_materiais: Number(rows[0].total_materiais),
+        res.json({   // envia os resultados pro front
+            total_materiais: Number(rows[0].total_materiais),  // number garante que vai enviar num
             estoque_baixo: Number(rows[0].estoque_baixo),
             proxima_validade: Number(rows[0].proxima_validade),
             esgotados: Number(rows[0].esgotados)
