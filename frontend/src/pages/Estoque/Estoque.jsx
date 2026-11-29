@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Col, Row, Table } from 'react-bootstrap';
 import Movimentacao from './Movimentacao';
 import NovoMaterial from './NovoMaterial';
@@ -11,7 +11,6 @@ import api, { mensagemDeErro } from '../../services/api';
 
 // state - criar e guardar inf que podem mudar na tela
 // useEffect - executar algo quando a tela é carregada ou quando determinada informação muda
-// useCallback - guarda uma função para evitar que ela seja recriada desnecessariamente
 
 
 function adaptarMaterial(material) { // renomeia os dados do banco
@@ -65,7 +64,7 @@ function formatarData(data) {
 
 export default function Estoque() {
   const [materiais, setMateriais] = useState([]);  // guarda informações que podem mudar durante a utilização da página
-  const [historico, setHistorico] = useState([]);
+  const [historico, setHistorico] = useState([]);  // quando as inf mudam, o react atualiza automatico
   const [carregando, setCarregando] = useState(true);  // true = ainda ta carregando
   const [erro, setErro] = useState('');
   const [filtroStatus, setFiltroStatus] = useState('Todos os status');
@@ -74,13 +73,13 @@ export default function Estoque() {
   const [materialMovimentadoId, setMaterialMovimentadoId] = useState('');
   const [mensagem, setMensagem] = useState('');
 
-  const carregar = useCallback(async () => {   // callback evita que a função seja recriada a cada renderização
+  const carregar = async () => {  
     try {
       const [listaMateriais, listaHistorico] = await Promise.all([   // executa as duas req ao mesmo tempo e espera terminar
         api.get('/materiais/lista'),
         api.get('/estoque/movimentacoes/historico'),
       ]);
-      setMateriais(listaMateriais.data.map(adaptarMaterial));     // percorre cada material e guarda a lista adaptada
+      setMateriais(listaMateriais.data.map(adaptarMaterial));     // percorre cada material de data e guarda a lista adaptada
       setHistorico(listaHistorico.data.map(adaptarMovimentacao));  
       setErro('');
     } catch (e) {
@@ -88,11 +87,11 @@ export default function Estoque() {
     } finally {
       setCarregando(false);
     }
-  }, []);  // lista vazia = react memoriza a função e nao precisa recriar a cada renderização
+  }; 
 
   useEffect(() => {  // chama a funcao carregar assim que a tela abre
     carregar();
-  }, [carregar]);  // informa que o efeito depende dessa funcao
+  }, []);  // executa apenas quando a tela abre
 
   const materiaisComStatus = materiais.map((material) => ({  // percorre a lista e add o status pra cada material
     ...material,
@@ -152,19 +151,17 @@ export default function Estoque() {
       await api.post('/materiais/post', dados);
       setMensagem('Material cadastrado com sucesso.');
     }
-    setModal(null);  // fecha o form
-    setMaterialEditando(null);  // limpa o material editado
+    fecharModal();
     await carregar();  // busca dnv os materiais e o historico pra atualizar a tela
   }
 
   async function excluirMaterial(materialId) {
     await api.delete(`/materiais/delete/${materialId}`);
     setMensagem('Material excluído com sucesso.');
-    setModal(null);
-    setMaterialEditando(null);
+    fecharModal();
     await carregar();
   }
-// --------------------------------------------------------------
+
   async function registrarMovimentacao(movimentacao) {
     await api.post('/estoque/movimentacoes/registrar', {
       id_material: movimentacao.materialId,
@@ -175,8 +172,7 @@ export default function Estoque() {
       observacao: movimentacao.observacao,
     });
     setMensagem('Movimentação registrada com sucesso.');
-    setModal(null);  // fecha o form de movimentacao
-    setMaterialMovimentadoId('');  // limpa o material selecionado
+    fecharModal();
     await carregar();  // busca os materiais e o historico dnv, pq pode ter mudado
   }
 

@@ -8,7 +8,7 @@ const categorias = [
   'Descartáveis',
   'Higiene',
   'Instrumentais',
-  'Materiais Restauradores',
+  'Restauração',
   'Outros',
 ];
 
@@ -25,9 +25,46 @@ const formularioVazio = {
   observacoes: '',
 };
 
-// Garante que um valor já gravado no banco apareça no select mesmo fora da lista padrão
-function comAtual(lista, atual) {
-  return atual && !lista.includes(atual) ? [...lista, atual] : lista;
+function validar(formulario, editando) {
+  const erros = {};
+
+  const numericos = editando ? ['qtd_minima'] : ['qtd_disponivel', 'qtd_minima'];  // se tiver editando verifica so min, se nao disp e min
+  const obrigatorios = ['nome', 'categoria', 'unidade_medida', ...numericos];
+
+  obrigatorios.forEach((campo) => {  // percorre os campos do form
+    const valor = String(formulario[campo]).trim();  // pega o valor do campo atual do form
+    if (valor === '') {
+      erros[campo] = 'Este campo é obrigatório.';
+    }
+  });
+
+  numericos.forEach((campo) => {
+    const numero = Number(formulario[campo]);
+    const numeroInvalido = !Number.isInteger(numero) || numero < 0;
+
+    if (numeroInvalido) {  
+      erros[campo] = 'Informe um número inteiro igual ou maior que zero.';
+    }
+  });
+
+  return erros;
+}
+
+function criarFormularioInicial(material) {
+  if (material === null) {
+    return formularioVazio;
+  }
+
+  return {
+    nome: String(material.nome ?? ''),
+    categoria: String(material.categoria ?? ''),
+    unidade_medida: String(material.unidade_medida ?? ''),
+    qtd_disponivel: String(material.qtd_disponivel ?? ''),
+    qtd_minima: String(material.qtd_minima ?? ''),
+    data_validade: String(material.data_validade ?? ''),
+    fornecedor: String(material.fornecedor ?? ''),
+    observacoes: String(material.observacoes ?? ''),
+  };
 }
 
 export default function NovoMaterial({
@@ -36,19 +73,16 @@ export default function NovoMaterial({
   onSave,
   onDelete,
 }) {
-  const [formulario, setFormulario] = useState(() => (
-    material
-      ? Object.fromEntries(
-          Object.keys(formularioVazio).map((campo) => [campo, String(material[campo] ?? '')])
-        )
-      : formularioVazio
-  ));
+  const editando = material !== null;
+
+  const [formulario, setFormulario] = useState(() => criarFormularioInicial(material));
   const [erros, setErros] = useState({});
   const [erroApi, setErroApi] = useState('');
   const [salvando, setSalvando] = useState(false);
 
   function atualizarCampo(evento) {
     const { name, value } = evento.target;
+
     setFormulario((atual) => ({ ...atual, [name]: value }));
     setErros((atuais) => ({ ...atuais, [name]: '' }));
     setErroApi('');
@@ -56,29 +90,9 @@ export default function NovoMaterial({
 
   async function salvar(evento) {
     evento.preventDefault();
-    const novosErros = {};
 
-    // Na edição a quantidade não é obrigatória: ela só muda pela Movimentação
-    const obrigatorios = ['nome', 'categoria', 'unidade_medida', 'qtd_minima'];
-    if (!material) obrigatorios.push('qtd_disponivel');
-
-    obrigatorios.forEach((campo) => {
-      if (!String(formulario[campo]).trim()) {
-        novosErros[campo] = 'Este campo é obrigatório.';
-      }
-    });
-
-    const camposNumericos = material
-      ? ['qtd_minima']
-      : ['qtd_disponivel', 'qtd_minima'];
-    camposNumericos.forEach((campo) => {
-      const numero = Number(formulario[campo]);
-      if (formulario[campo] !== '' && (!Number.isInteger(numero) || numero < 0)) {
-        novosErros[campo] = 'Informe um número inteiro igual ou maior que zero.';
-      }
-    });
-
-    if (Object.keys(novosErros).length) {
+    const novosErros = validar(formulario, editando);
+    if (Object.keys(novosErros).length > 0) {
       setErros(novosErros);
       return;
     }
@@ -92,8 +106,10 @@ export default function NovoMaterial({
       fornecedor: formulario.fornecedor.trim() || null,
       observacoes: formulario.observacoes.trim() || null,
     };
-    // Estoque só entra no cadastro; depois disso, é alterado por entradas/saídas
-    if (!material) dados.qtd_disponivel = Number(formulario.qtd_disponivel);
+
+    if (!editando) {
+      dados.qtd_disponivel = Number(formulario.qtd_disponivel);
+    }
 
     setSalvando(true);
     try {
@@ -105,7 +121,8 @@ export default function NovoMaterial({
   }
 
   async function excluir() {
-    if (!material) return;
+    if (!editando) return;
+
     const confirmado = window.confirm(
       `Tem certeza que deseja excluir "${material.nome}" do estoque?`
     );
@@ -161,9 +178,9 @@ export default function NovoMaterial({
                 erro={erros.categoria}
               >
                 <option value="">Selecione...</option>
-                {comAtual(categorias, formulario.categoria).map((categoria) => (
-                  <option key={categoria}>{categoria}</option>
-                ))}
+                  {categorias.map((categoria) => (
+                    <option key={categoria} value={categoria}> {categoria} </option>
+                  ))}
               </Campo>
             </Col>
             <Col sm={6}>
@@ -178,9 +195,9 @@ export default function NovoMaterial({
                 erro={erros.unidade_medida}
               >
                 <option value="">Selecione...</option>
-                {comAtual(unidades, formulario.unidade_medida).map((unidade) => (
-                  <option key={unidade} value={unidade}>{unidade}</option>
-                ))}
+                  {unidades.map((unidade) => (
+                    <option key={unidade} value={unidade}> {unidade} </option>
+                  ))}
               </Campo>
             </Col>
           </Row>
