@@ -28,11 +28,11 @@ const formularioVazio = {
 function validar(formulario, editando) {
   const erros = {};
 
-  const numericos = editando ? ['qtd_minima'] : ['qtd_disponivel', 'qtd_minima'];  // se tiver editando verifica so min, se nao disp e min
+  const numericos = editando ? ['qtd_minima'] : ['qtd_disponivel', 'qtd_minima']; 
   const obrigatorios = ['nome', 'categoria', 'unidade_medida', ...numericos];
 
-  obrigatorios.forEach((campo) => {  // percorre os campos do form
-    const valor = String(formulario[campo]).trim();  // pega o valor do campo atual do form
+  obrigatorios.forEach((campo) => {  
+    const valor = String(formulario[campo]).trim();
     if (valor === '') {
       erros[campo] = 'Este campo é obrigatório.';
     }
@@ -52,18 +52,18 @@ function validar(formulario, editando) {
 
 function criarFormularioInicial(material) {
   if (material === null) {
-    return formularioVazio;
+    return formularioVazio; 
   }
 
   return {
-    nome: String(material.nome ?? ''),
-    categoria: String(material.categoria ?? ''),
-    unidade_medida: String(material.unidade_medida ?? ''),
+    nome: material.nome ?? '',
+    categoria: material.categoria ?? '',
+    unidade_medida: material.unidade_medida ?? '',
     qtd_disponivel: String(material.qtd_disponivel ?? ''),
     qtd_minima: String(material.qtd_minima ?? ''),
-    data_validade: String(material.data_validade ?? ''),
-    fornecedor: String(material.fornecedor ?? ''),
-    observacoes: String(material.observacoes ?? ''),
+    data_validade: material.data_validade ?? '',
+    fornecedor: material.fornecedor ?? '',
+    observacoes: material.observacoes ?? '',
   };
 }
 
@@ -81,10 +81,10 @@ export default function NovoMaterial({
   const [salvando, setSalvando] = useState(false);
 
   function atualizarCampo(evento) {
-    const { name, value } = evento.target;
+    const { name, value } = evento.target;  
 
-    setFormulario((atual) => ({ ...atual, [name]: value }));
-    setErros((atuais) => ({ ...atuais, [name]: '' }));
+    setFormulario((atual) => ({ ...atual, [name]: value })); 
+    setErros((atuais) => ({ ...atuais, [name]: '' })); 
     setErroApi('');
   }
 
@@ -92,8 +92,9 @@ export default function NovoMaterial({
     evento.preventDefault();
 
     const novosErros = validar(formulario, editando);
-    if (Object.keys(novosErros).length > 0) {
-      setErros(novosErros);
+
+    if (Object.keys(novosErros).length > 0) {  
+      setErros(novosErros); 
       return;
     }
 
@@ -112,8 +113,9 @@ export default function NovoMaterial({
     }
 
     setSalvando(true);
+  
     try {
-      await onSave(dados);
+      await onSave(dados);  
     } catch (e) {
       setErroApi(mensagemDeErro(e, 'Erro ao salvar material.'));
       setSalvando(false);
@@ -123,10 +125,10 @@ export default function NovoMaterial({
   async function excluir() {
     if (!editando) return;
 
-    const confirmado = window.confirm(
-      `Tem certeza que deseja excluir "${material.nome}" do estoque?`
+    const confirmado = window.confirm(  
+      `Tem certeza que deseja excluir "${material.nome}" do estoque?` 
     );
-    if (!confirmado) return;
+    if (!confirmado) return;  
 
     setSalvando(true);
     try {

@@ -15,7 +15,7 @@ export default function Cadastro() {
   const [senha, setSenha] = useState('');
   const [confirmarSenha, setConfirmarSenha] = useState('');
   const [error, setError] = useState('');
-  const [salvando, setSalvando] = useState(false);  // impede duplo clique, enquanto é true o botao fica desabilitado
+  const [salvando, setSalvando] = useState(false);  
 
   const handleCadastro = async (e) => {
     e.preventDefault();
@@ -34,16 +34,13 @@ export default function Cadastro() {
     setSalvando(true);
 
   try {
-    // cria a conta no Firebase
     const conta = await createUserWithEmailAndPassword(auth, email, senha);
     const usuario = conta.user;
 
-    // Atualiza o nome no Firebase
     await updateProfile(usuario, {
       displayName: nome.trim()
     });
 
-    // Salva os dados do usuário no MySQL
     await api.post('/usuarios/post', {
       nome: nome.trim(),
       email: email.trim(),
@@ -55,9 +52,9 @@ export default function Cadastro() {
     navigate('/login');
 
   } catch (error) {
-      if (error.response) {  // erro retornado do back, mostra msg do servidor
+      if (error.response) {  
         setError(mensagemDeErro(error, 'Erro ao salvar os dados no banco.'));
-      } else { // erro sem resposta http, mostra msg do proprio erro
+      } else { 
         setError(error.message || 'Não foi possível realizar o cadastro.');
       }
     } finally {

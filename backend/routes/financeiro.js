@@ -3,7 +3,6 @@ import db from "../database.js";
 
 const router = express.Router();
 
-// filtro movimentacao
 router.get("/movimentacoes", async (req, res) => {
     try {
         const { tipo, status, mes } = req.query;
@@ -22,7 +21,6 @@ router.get("/movimentacoes", async (req, res) => {
             });
         }
 
-        // receita e despesa juntos
         let sql = `SELECT * FROM (
                 SELECT
                     receita.id_receita AS id,
@@ -97,11 +95,10 @@ router.get("/movimentacoes", async (req, res) => {
     }
 });
 
-// resumo do mes
 router.get("/resumo", async (req, res) => {
     try {
         const mes = req.query.mes ||
-            new Date().toISOString().slice(0, 7);  // pega o mes atual
+            new Date().toISOString().slice(0, 7); 
 
         const [ano, numeroMes] = mes.split("-").map(Number);
 
@@ -113,7 +110,7 @@ router.get("/resumo", async (req, res) => {
         };
 
         const inicioMes = formatarData(
-            new Date(ano, numeroMes - 1, 1) // -----------------
+            new Date(ano, numeroMes - 1, 1) 
         );
 
         const inicioProximoMes = formatarData(
@@ -124,8 +121,7 @@ router.get("/resumo", async (req, res) => {
             new Date(ano, numeroMes - 2, 1)
         );
 
-        // receita desse mes 
-        const [receitas] = await db.execute( // coalesce substitui o null por zero
+        const [receitas] = await db.execute( 
             `SELECT COALESCE(SUM(valor), 0) AS total  
              FROM receita
              WHERE data_receita >= ?
@@ -134,7 +130,6 @@ router.get("/resumo", async (req, res) => {
             [inicioMes, inicioProximoMes]
         );
 
-        // despesa desse mes
         const [despesas] = await db.execute(
             `SELECT COALESCE(SUM(valor), 0) AS total
              FROM despesa
@@ -144,7 +139,6 @@ router.get("/resumo", async (req, res) => {
             [inicioMes, inicioProximoMes]
         );
 
-        // receita mes passado
         const [receitasAnteriores] = await db.execute(
             `SELECT COALESCE(SUM(valor), 0) AS total
              FROM receita
@@ -154,7 +148,6 @@ router.get("/resumo", async (req, res) => {
             [inicioMesAnterior, inicioMes]
         );
 
-        // despesa mes passado
         const [despesasAnteriores] = await db.execute(
             `SELECT COALESCE(SUM(valor), 0) AS total
              FROM despesa
@@ -164,7 +157,6 @@ router.get("/resumo", async (req, res) => {
             [inicioMesAnterior, inicioMes]
         );
 
-        // pagamento pendente
         const [pendentesReceita] = await db.execute(
             `SELECT
                 COALESCE(SUM(valor), 0) AS total,
@@ -176,7 +168,6 @@ router.get("/resumo", async (req, res) => {
             [inicioMes, inicioProximoMes]
         );
 
-        // despesa pendente
         const [pendentesDespesa] = await db.execute(
             `SELECT
                 COALESCE(SUM(valor), 0) AS total,
@@ -202,7 +193,6 @@ router.get("/resumo", async (req, res) => {
             Number(pendentesReceita[0].quantidade) +
             Number(pendentesDespesa[0].quantidade);
 
-        // variacao percentual em relacao ao mes anterior
         function calcularVariacao(atual, anterior) {
             if (anterior === 0) {
                 return null;

@@ -1,6 +1,5 @@
 import { Badge } from 'react-bootstrap';
 
-// Cor de cada status do sistema (variantes do Bootstrap).
 const variantes = {
   Ativo: 'success',
   Inativo: 'warning',

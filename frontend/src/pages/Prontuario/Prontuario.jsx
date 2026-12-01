@@ -15,12 +15,10 @@ const abas = ['Resumo', 'Procedimentos', 'Anotações'];
 export default function Prontuario() {
   const location = useLocation();
 
-  // Lista de pacientes
   const [pacientes, setPacientes] = useState([]);
   const [busca, setBusca] = useState('');
   const [carregandoLista, setCarregandoLista] = useState(true);
 
-  // Detalhe do paciente selecionado (null = mostra a lista)
   const [idSelecionado, setIdSelecionado] = useState(location.state?.idPaciente ?? null);
   const [detalhe, setDetalhe] = useState(null);
   const [abaAtiva, setAbaAtiva] = useState('Resumo');
@@ -31,7 +29,6 @@ export default function Prontuario() {
   const [sucessoObservacoes, setSucessoObservacoes] = useState('');
   const [salvandoObservacoes, setSalvandoObservacoes] = useState(false);
 
-  // Lista (com busca por nome, CPF ou e-mail)
   useEffect(() => {
     let cancelado = false;
     const espera = setTimeout(async () => {
@@ -53,7 +50,6 @@ export default function Prontuario() {
     };
   }, [busca]);
 
-  // Detalhe do paciente escolhido
   useEffect(() => {
     if (!idSelecionado) {
       setDetalhe(null);
@@ -119,7 +115,6 @@ export default function Prontuario() {
     setErro('');
   }
 
-  // ---------- Detalhe ----------
   if (idSelecionado) {
     if (!detalhe) {
       return (
@@ -295,7 +290,6 @@ export default function Prontuario() {
     );
   }
 
-  // ---------- Lista de prontuários ----------
   return (
     <AppLayout>
       <div className="small text-secondary mb-3">

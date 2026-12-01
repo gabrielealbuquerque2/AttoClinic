@@ -13,7 +13,6 @@ const router = criarCrud(
     ]
 );
 
-// filtro nome paciente
 router.get("/lista", async (req, res) => {
     try {
         const [rows] = await db.execute(

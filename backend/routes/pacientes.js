@@ -19,8 +19,6 @@ const router = criarCrud(
     ["nome", "cpf"]
 );
 
-// lista para a tela de Pacientes (com ultima consulta e status)
-// Ativo = sem consultas ainda (recem cadastrado) ou com consulta nos ultimos 12 meses
 router.get("/lista", async (req, res) => {
     try {
         const [rows] = await db.execute(
@@ -48,7 +46,6 @@ router.get("/lista", async (req, res) => {
     }
 });
 
-// filtro nome
 router.get("/buscar/nome", async (req, res) => {
     try {
         const nome = req.query.nome || "";

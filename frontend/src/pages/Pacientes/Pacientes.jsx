@@ -22,7 +22,6 @@ export default function Pacientes() {
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(true);
 
-  // Modal de cadastro/edição. editando = id do paciente (null = novo)
   const [modalAberto, setModalAberto] = useState(false);
   const [editando, setEditando] = useState(null);
   const [form, setForm] = useState(formVazio);
@@ -84,7 +83,6 @@ export default function Pacientes() {
     setSalvando(true);
     setErroForm('');
 
-    // Campos vazios viram null para não gravar "" em data/número
     const dados = Object.fromEntries(
       Object.entries(form).map(([campo, valor]) => [campo, valor === '' ? null : valor]),
     );

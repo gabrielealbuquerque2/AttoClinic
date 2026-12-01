@@ -5,20 +5,18 @@ const router = express.Router();
 
 router.get("/resumo", async (req, res) => {
     try {
-        //pacientes cadastrados
+
         const [pacientes] = await db.execute(
             `SELECT COUNT(*) AS total
              FROM paciente`
         );
 
-        // consultas agendadas de hoje
         const [consultas] = await db.execute(
             `SELECT COUNT(*) AS total
              FROM consulta
              WHERE data = CURDATE()`
         );
 
-        // receita desse mes
         const [receitas] = await db.execute(
             `SELECT COALESCE(SUM(valor), 0) AS total
              FROM receita
@@ -30,7 +28,6 @@ router.get("/resumo", async (req, res) => {
              )`
         );
 
-        // materiais poucos
         const [estoque] = await db.execute(
             `SELECT COUNT(*) AS total
              FROM material
@@ -106,7 +103,6 @@ router.get("/consultas-hoje", async (req, res) => {
     }
 });
 
-// pesquisa
 router.get("/buscar", async (req, res) => {
     try {
         const { termo } = req.query;

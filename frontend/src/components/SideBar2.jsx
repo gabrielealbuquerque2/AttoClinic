@@ -1,4 +1,3 @@
-
 export default function SideBar2() {
   return (
     <aside className="side-bar2">

@@ -11,7 +11,6 @@ const router = criarCrud(
     ]
 );
 
-// busca pacientes - nome, email, cpf
 router.get("/pacientes", async (req, res) => {
     try {
         const busca = req.query.busca || "";
@@ -58,7 +57,6 @@ router.get("/pacientes", async (req, res) => {
     }
 });
 
-// tudo que a tela de detalhe do prontuario precisa, em uma chamada so
 router.get("/detalhe/:id", async (req, res) => {
     try {
         const id = req.params.id;
@@ -169,7 +167,6 @@ router.get("/detalhe/:id", async (req, res) => {
     }
 });
 
-// busca paciente especifico
 router.get("/paciente/:id", async (req, res) => {
     try {
         const [rows] = await db.execute(

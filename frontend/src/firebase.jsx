@@ -12,5 +12,5 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app) // cria  a instancia de autenticacao
-export {auth, app} // exporta pra usar em outros arquivos 
+const auth = getAuth(app) 
+export {auth, app} 

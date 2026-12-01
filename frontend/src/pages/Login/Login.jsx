@@ -13,8 +13,8 @@ export default function Login() {
   const navigate = useNavigate(); 
 
   const handleLogin = async (e) => {
-    e.preventDefault();   // impede de recarregar a pagina
-    setError('');         // apaga qualquer mensagem de erro anterior
+    e.preventDefault();   
+    setError('');      
     try {
       await signInWithEmailAndPassword(auth, email, senha);
       navigate('/dashboard');
@@ -25,7 +25,7 @@ export default function Login() {
 
   const handleEsqueciSenha = async () => {
     setError('');
-    if (!email.trim()) {    // remove espaços
+    if (!email.trim()) {    
       setError('Digite seu e-mail antes de recuperar a senha.');
       return;
     }
@@ -46,7 +46,7 @@ export default function Login() {
       </header>
 
       <Form onSubmit={handleLogin} className="d-grid gap-3">   
-        <Campo // quando o form for enviado, executa a funcao handlelogin
+        <Campo 
           id="email"
           label="E-mail"
           type="email"
@@ -80,7 +80,7 @@ export default function Login() {
           </Alert>
         )}
 
-        {/* nao recebe navigate pq ta ligado ao form, que executa o handlelogin */}
+  
         <Button type="submit" className="py-2 fw-semibold"> 
           Entrar
         </Button>

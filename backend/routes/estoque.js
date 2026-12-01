@@ -23,10 +23,9 @@ const router = criarCrud(
     ]
 );
 
-// filtro status
-router.get("/lista", async (req, res) => {  // rota de busca dos materiais cadastrados
+router.get("/lista", async (req, res) => {  
     try {
-        const { status } = req.query;  // parametro (filtro) enviado pela URL
+        const { status } = req.query;  
 
         let sql = `SELECT * FROM (
                 SELECT
@@ -62,17 +61,17 @@ router.get("/lista", async (req, res) => {  // rota de busca dos materiais cadas
 
             WHERE 1 = 1 `;
 
-        const valores = []; // vai guardar os valores que serao enviados aos parametros sql
+        const valores = []; 
 
-        if (status && status !== "Todos os status") {  // verifica se selecionou filtro
-            sql += " AND status = ?";  // add o comando sql
-            valores.push(status); // add no array
+        if (status && status !== "Todos os status") {  
+            sql += " AND status = ?"; 
+            valores.push(status); 
         }
 
         sql += " ORDER BY nome";
 
-        const [rows] = await db.execute(sql, valores); // rows recebe os materiais encontrados
-        res.json(rows); // envia ao front em formato json
+        const [rows] = await db.execute(sql, valores); 
+        res.json(rows); 
 
     } catch (error) {
         console.error(error);
@@ -83,7 +82,6 @@ router.get("/lista", async (req, res) => {  // rota de busca dos materiais cadas
     }
 });
 
-// resumo do estoque
 router.get("/resumo", async (req, res) => {
     try {
         const [rows] = await db.execute(
@@ -117,8 +115,8 @@ router.get("/resumo", async (req, res) => {
 
             FROM material`);
 
-        res.json({   // envia os resultados pro front
-            total_materiais: Number(rows[0].total_materiais),  // number garante que vai enviar num
+        res.json({   
+            total_materiais: Number(rows[0].total_materiais),
             estoque_baixo: Number(rows[0].estoque_baixo),
             proxima_validade: Number(rows[0].proxima_validade),
             esgotados: Number(rows[0].esgotados)

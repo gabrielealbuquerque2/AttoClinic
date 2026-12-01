@@ -1,7 +1,6 @@
 import { Container, Row, Col } from 'react-bootstrap';
 import SideBar2 from './SideBar2';
 
-// Estrutura de Login e Cadastro: painel azul à esquerda + formulário à direita.
 export default function AuthLayout({ children }) {
   return (
     <Container fluid as="main" className="auth-split p-0">

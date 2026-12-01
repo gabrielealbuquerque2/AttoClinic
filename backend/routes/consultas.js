@@ -93,7 +93,6 @@ router.post("/agendar", async (req, res) => {
     }
 });
 
-// Editar consulta
 router.put("/atualizar/:id", async (req, res) => {
     let conexao;
 
@@ -159,7 +158,6 @@ router.put("/atualizar/:id", async (req, res) => {
             ]
         );
 
-        // Troca o procedimento da consulta
         await conexao.execute(
             `DELETE FROM consulta_procedimento WHERE id_consulta = ?`,
             [req.params.id]
@@ -194,7 +192,6 @@ router.put("/atualizar/:id", async (req, res) => {
     }
 });
 
-// Busca consultas da agenda
 router.get("/agenda", async (req, res) => {
     try {
         const { data, dataInicio, dataFim, id_profissional, status } = req.query;

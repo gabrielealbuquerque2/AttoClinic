@@ -3,9 +3,8 @@ import db from "../database.js";
 
 const router = express.Router();
 
-// Registrar entrada ou saída de material
 router.post("/registrar", async (req, res) => {
-    let conexao; // armazena uma conexao especifica com o banco de dados
+    let conexao; 
 
     try {
         const {
@@ -15,9 +14,8 @@ router.post("/registrar", async (req, res) => {
             data_movimentacao,
             motivo,
             observacao
-        } = req.body;  // recebe os dados do front
+        } = req.body;  
 
-        // Verifica os campos obrigatórios
         if (
             !id_material ||
             !tipo_movimentacao ||
@@ -30,7 +28,6 @@ router.post("/registrar", async (req, res) => {
             });
         }
 
-        // Verifica o tipo de movimentação
         const tiposPermitidos = ["Entrada", "Saída"];
 
         if (!tiposPermitidos.includes(tipo_movimentacao)) {
@@ -39,29 +36,26 @@ router.post("/registrar", async (req, res) => {
             });
         }
 
-        // Verifica a quantidade
         if (!Number.isInteger(Number(quantidade)) || Number(quantidade) <= 0) {
             return res.status(400).json({
                 error: "A quantidade deve ser um número inteiro positivo"
             });
         }
 
-        conexao = await db.getConnection(); // solicita a conexao com banco de dados
+        conexao = await db.getConnection();
 
-        // Inicia a transação, que sao varias operaçoes confirmadas juntas (atualizar qtd, registrar mov)
         await conexao.beginTransaction();
 
-        // Busca o material
         const [materiais] = await conexao.execute(
             `SELECT qtd_disponivel
              FROM material
              WHERE id_material = ?
-             FOR UPDATE`,  // bloqueia o registro durante a operação, pra 2 pessoas nao alterarem juntas
+             FOR UPDATE`, 
             [id_material]
         );
 
         if (materiais.length === 0) {
-            await conexao.rollback();  // desfaz a transacao se for 0
+            await conexao.rollback();  
 
             return res.status(404).json({
                 error: "Material não encontrado"
@@ -71,9 +65,8 @@ router.post("/registrar", async (req, res) => {
         const quantidadeAtual = Number(materiais[0].qtd_disponivel);
         const quantidadeMovimentada = Number(quantidade);
 
-        let novaQuantidade;  // vai armazenar o resultado da operacao
+        let novaQuantidade;  
 
-        // Calcula a nova quantidade disponível
         if (tipo_movimentacao === "Entrada") {
             novaQuantidade = quantidadeAtual + quantidadeMovimentada;
         } else {
@@ -88,7 +81,6 @@ router.post("/registrar", async (req, res) => {
             }
         }
 
-        // Atualiza a quantidade do material
         await conexao.execute(
             `UPDATE material
              SET qtd_disponivel = ?
@@ -96,7 +88,6 @@ router.post("/registrar", async (req, res) => {
             [novaQuantidade, id_material]
         );
 
-        // Registra a movimentação no histórico
         await conexao.execute(
             `INSERT INTO movimentacao_estoque
             (
@@ -118,7 +109,6 @@ router.post("/registrar", async (req, res) => {
             ]
         );
 
-        // Confirma as operações (qtd de material, historico mov)
         await conexao.commit();
 
         res.status(201).json({
@@ -128,8 +118,8 @@ router.post("/registrar", async (req, res) => {
         });
 
     } catch (error) {
-        if (conexao) {  // se tiver conexao
-            await conexao.rollback(); // desfaz as operacoes, pq deu erro
+        if (conexao) {  
+            await conexao.rollback(); 
         }
 
         console.error(error);
@@ -140,13 +130,12 @@ router.post("/registrar", async (req, res) => {
 
     } finally {
         if (conexao) {
-            conexao.release();  // libera a conexao com o banco
+            conexao.release(); 
         }
     }
 });
 
-// Buscar histórico de movimentações
-router.get("/historico", async (req, res) => {  // res permite enviar uma resposta ao front
+router.get("/historico", async (req, res) => {  
     try {
         const sql = `
             SELECT
@@ -168,9 +157,9 @@ router.get("/historico", async (req, res) => {  // res permite enviar uma respos
                      movimentacao_estoque.id_movimentacao DESC
         `;
 
-        const [rows] = await db.execute(sql);  // envia a consulta sql ao banco e armazena o resultado em rows
+        const [rows] = await db.execute(sql);  
 
-        res.json(rows); // envia ao front
+        res.json(rows); 
 
     } catch (error) {
         console.error(error);

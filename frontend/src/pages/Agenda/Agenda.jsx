@@ -68,7 +68,6 @@ function Agenda() {
   const ultimaRequisicao = useRef(0);
 
   const carregar = useCallback(async () => {
-    // se a data mudar rápido, ignora respostas antigas
     const numero = ++ultimaRequisicao.current;
     try {
       const params = visualizacao === 'Dia'
@@ -90,7 +89,6 @@ function Agenda() {
     carregar();
   }, [carregar]);
 
-  // Listas usadas no formulário da consulta
   useEffect(() => {
     async function carregarCadastros() {
       try {
@@ -170,7 +168,6 @@ function Agenda() {
     setConsultaEditando(null);
   }
 
-  // O modal captura o erro lançado aqui e mostra a mensagem dentro dele.
   async function salvarConsulta(dados) {
     if (consultaEditando) {
       await api.put(`/consultas/atualizar/${consultaEditando.id_consulta}`, dados);
@@ -181,7 +178,6 @@ function Agenda() {
     }
 
     fecharModal();
-    // se a consulta caiu em outro dia, vai para esse dia para ela não "sumir"
     if (dados.data !== dataSelecionada) {
       setDataSelecionada(dados.data);
     } else {

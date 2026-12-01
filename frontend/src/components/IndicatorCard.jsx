@@ -1,7 +1,5 @@
 import { Card } from 'react-bootstrap';
 
-// Card de indicador (ícone + título + valor + detalhe).
-// tom: success | danger | warning | info | primary | secondary
 export default function IndicatorCard({ icone, tom = 'primary', titulo, valor, detalhe }) {
   return (
     <Card className="h-100">

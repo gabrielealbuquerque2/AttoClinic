@@ -7,10 +7,10 @@ import api, { mensagemDeErro } from '../../services/api';
 import { formatarData, formatarHora, formatarMoeda } from '../../utils/formatar';
 
 const relatorios = [
-  { chave: 'pacientes', icone: '👥', fundo: '#e0e7ff', cor: '#3730a3', titulo: 'Relatório de Pacientes', descricao: 'Total de pacientes cadastrados e pacientes atendidos no período' },
-  { chave: 'consultas', icone: '📅', fundo: '#d1fae5', cor: '#065f46', titulo: 'Relatório de Consultas', descricao: 'Consultas realizadas, agendadas e canceladas por período' },
-  { chave: 'financeiro', icone: '💰', fundo: '#fef3c7', cor: '#92400e', titulo: 'Relatório Financeiro', descricao: 'Receitas, despesas, saldos e pagamentos pendentes' },
-  { chave: 'estoque', icone: '📦', fundo: '#ffedd5', cor: '#9a3412', titulo: 'Relatório de Estoque', descricao: 'Situação atual dos materiais: esgotados, estoque baixo e validade' },
+  { chave: 'pacientes', icone: '👥', fundo: '#dcebe1', cor: '#1f4a3b', titulo: 'Relatório de Pacientes', descricao: 'Total de pacientes cadastrados e pacientes atendidos no período' },
+  { chave: 'consultas', icone: '📅', fundo: '#fbe3d6', cor: '#8a4a2f', titulo: 'Relatório de Consultas', descricao: 'Consultas realizadas, agendadas e canceladas por período' },
+  { chave: 'financeiro', icone: '💰', fundo: '#fbf0c8', cor: '#7a5b12', titulo: 'Relatório Financeiro', descricao: 'Receitas, despesas, saldos e pagamentos pendentes' },
+  { chave: 'estoque', icone: '📦', fundo: '#ece3f1', cor: '#6a4a7a', titulo: 'Relatório de Estoque', descricao: 'Situação atual dos materiais: esgotados, estoque baixo e validade' },
 ];
 
 function renderizarCelula(coluna, valor) {
@@ -26,9 +26,9 @@ function renderizarCelula(coluna, valor) {
 export default function Relatorios() {
   const [dataInicial, setDataInicial] = useState('');
   const [dataFinal, setDataFinal] = useState('');
-  const [carregando, setCarregando] = useState(null); // chave do relatório em geração
+  const [carregando, setCarregando] = useState(null); 
   const [erro, setErro] = useState('');
-  const [resultado, setResultado] = useState(null); // { titulo, chave, dados }
+  const [resultado, setResultado] = useState(null); 
 
   async function gerar(relatorio) {
     setCarregando(relatorio.chave);
@@ -157,7 +157,6 @@ export default function Relatorios() {
                   </tr>
                 )}
                 {resultado.dados.linhas.map((linha, i) => (
-                  // eslint-disable-next-line react/no-array-index-key
                   <tr key={i}>
                     {resultado.dados.colunas.map((coluna) => (
                       <td key={coluna.campo}>{renderizarCelula(coluna, linha[coluna.campo])}</td>

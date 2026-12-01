@@ -27,7 +27,6 @@ function formatarMes(mes) {
   return `${nomeMes.charAt(0).toUpperCase()}${nomeMes.slice(1)} ${ano}`;
 }
 
-// variacao vem do back em % (ou null quando o mês anterior foi zero)
 function formatarVariacao(variacao) {
   if (variacao === null || variacao === undefined) return 'Sem dados do mês anterior';
   const prefixo = variacao > 0 ? '+' : '';
@@ -36,7 +35,6 @@ function formatarVariacao(variacao) {
   })}% em relação ao anterior`;
 }
 
-// Receita e despesa têm ids independentes, então a rota depende do tipo
 function rotaDoTipo(tipo) {
   return tipo === 'receita' ? '/receitas' : '/despesas';
 }
@@ -57,7 +55,6 @@ export default function Financeiro() {
   const ultimaRequisicao = useRef(0);
 
   const carregar = useCallback(async () => {
-    // se o mês mudar rápido, ignora respostas antigas
     const numero = ++ultimaRequisicao.current;
     try {
       const [lista, resumoMes] = await Promise.all([
@@ -80,7 +77,6 @@ export default function Financeiro() {
     carregar();
   }, [carregar]);
 
-  // Listas usadas no formulário de receita
   useEffect(() => {
     async function carregarCadastros() {
       try {
@@ -123,7 +119,6 @@ export default function Financeiro() {
     setLancamentoEditando(null);
   }
 
-  // O modal captura o erro lançado aqui e mostra a mensagem dentro dele.
   async function salvarLancamento(dados) {
     const rota = rotaDoTipo(modal);
 
@@ -135,7 +130,6 @@ export default function Financeiro() {
       setMensagem('Lançamento registrado com sucesso.');
     }
 
-    // se a data caiu em outro mês, mostra esse mês para o lançamento não "sumir"
     const dataLancamento = dados.data_receita ?? dados.data_despesa;
     const mesDoLancamento = dataLancamento.slice(0, 7);
     fecharModal();
@@ -209,7 +203,6 @@ export default function Financeiro() {
               className="w-auto mb-0"
               value={mesSelecionado}
               onChange={(evento) => {
-                // o campo fica vazio se o usuário apagar o mês
                 if (evento.target.value) setMesSelecionado(evento.target.value);
               }}
             />

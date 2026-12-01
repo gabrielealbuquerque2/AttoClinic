@@ -5,7 +5,6 @@ const router = express.Router();
 
 const DATA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
 
-// Le e valida ?dataInicial=AAAA-MM-DD&dataFinal=AAAA-MM-DD (ambas opcionais)
 function lerPeriodo(query) {
     const { dataInicial, dataFinal } = query;
 
@@ -22,7 +21,6 @@ function lerPeriodo(query) {
     return { dataInicial: dataInicial || null, dataFinal: dataFinal || null };
 }
 
-// Monta o trecho " AND coluna >= ? AND coluna <= ?" conforme o periodo
 function filtroPeriodo(coluna, { dataInicial, dataFinal }, valores) {
     let sql = "";
 
@@ -39,7 +37,6 @@ function filtroPeriodo(coluna, { dataInicial, dataFinal }, valores) {
     return sql;
 }
 
-// Relatorio de pacientes
 router.get("/pacientes", async (req, res) => {
     try {
         const periodo = lerPeriodo(req.query);
@@ -87,7 +84,6 @@ router.get("/pacientes", async (req, res) => {
     }
 });
 
-// Relatorio de consultas
 router.get("/consultas", async (req, res) => {
     try {
         const periodo = lerPeriodo(req.query);
@@ -156,7 +152,6 @@ router.get("/consultas", async (req, res) => {
     }
 });
 
-// Relatorio financeiro (receitas x despesas)
 router.get("/financeiro", async (req, res) => {
     try {
         const periodo = lerPeriodo(req.query);
@@ -231,7 +226,6 @@ router.get("/financeiro", async (req, res) => {
     }
 });
 
-// Relatorio de estoque (situacao atual; nao depende do periodo)
 router.get("/estoque", async (req, res) => {
     try {
         const [linhas] = await db.execute(

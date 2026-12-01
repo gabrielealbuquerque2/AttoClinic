@@ -9,17 +9,17 @@ import { mensagemDeErro } from '../../services/api';
 function dataHoje() {
   const hoje = new Date();
   const ano = hoje.getFullYear();
-  const mes = String(hoje.getMonth() + 1).padStart(2, '0');  // retorna o mes começando em 0, garante que o mes tenha 2 digitos
+  const mes = String(hoje.getMonth() + 1).padStart(2, '0');  
   const dia = String(hoje.getDate()).padStart(2, '0');
   return `${ano}-${mes}-${dia}`;
 }
 
-function formatarData(data) {  // deixa a data br
+function formatarData(data) { 
   if (!data) return '—';
   return new Date(`${data}T00:00:00`).toLocaleDateString('pt-BR');
 }
 
-export default function Movimentacao({  // recebe os dados de estoque.jsx
+export default function Movimentacao({ 
   materiais,
   historico,
   materialInicialId = '',
@@ -35,26 +35,26 @@ export default function Movimentacao({  // recebe os dados de estoque.jsx
     observacao: '',
   });
   const [erro, setErro] = useState('');
-  const [salvando, setSalvando] = useState(false);  // controla se a movimentacao ta sendo registrada
+  const [salvando, setSalvando] = useState(false);  
 
-  function atualizarCampo(evento) {  // atualiza os dados do formulario enquanto o usuario preenche
+  function atualizarCampo(evento) {  
     const { name, value } = evento.target;
-    setFormulario((atual) => ({ ...atual, [name]: value }));  // atual = dados que ja tavam guardados
-    setErro('');                // mantem as mov anteriores, atualiza so o campo que foi alterado
+    setFormulario((atual) => ({ ...atual, [name]: value })); 
+    setErro('');               
   }
 
   async function registrar(evento) {
     evento.preventDefault();
     const quantidade = Number(formulario.quantidade);
-    const material = materiais.find( // procura na lista o material selecionado
-      (item) => item.id === Number(formulario.materialId)  // find percorre a lista ate achar
+    const material = materiais.find( 
+      (item) => item.id === Number(formulario.materialId)  
     );
 
     if (!material) {
       setErro('Selecione um material para continuar.');
       return;
     }
-    if (!['entrada', 'saida'].includes(formulario.tipo)) {  // includes verifica se o esta dentro da lista []
+    if (!['entrada', 'saida'].includes(formulario.tipo)) {
       setErro('Selecione entrada ou saída.');
       return;
     }
@@ -71,10 +71,10 @@ export default function Movimentacao({  // recebe os dados de estoque.jsx
       return;
     }
 
-    setSalvando(true); // form ta sendo salvo
+    setSalvando(true);
 
     try {
-      await onRegister({  // veio de estoque.jsx, envia pra ela um obj com as informacoes
+      await onRegister({  
         materialId: material.id,
         material: material.nome,
         tipo: formulario.tipo,
@@ -100,7 +100,7 @@ export default function Movimentacao({  // recebe os dados de estoque.jsx
       </Modal.Header>
 
       <Modal.Body>
-        <Form id="form-movimentacao" onSubmit={registrar} noValidate>   {/* noValidate desativa a validacao automatica do navegador */}
+        <Form id="form-movimentacao" onSubmit={registrar} noValidate>  
           <Campo
             id="movimentacao-material"
             name="materialId"
@@ -228,7 +228,7 @@ export default function Movimentacao({  // recebe os dados de estoque.jsx
       </Modal.Body>
 
       <Modal.Footer>
-        <Button variant="outline-secondary" onClick={onClose} disabled={salvando}>  {/* desabilita o botao enquanto salva */}
+        <Button variant="outline-secondary" onClick={onClose} disabled={salvando}>  
           Cancelar
         </Button>
         <Button type="submit" form="form-movimentacao" disabled={salvando}>
