@@ -45,11 +45,21 @@ router.post("/agendar", async (req, res) => {
         conexao = await db.getConnection();
         await conexao.beginTransaction();
 
+        const [prontuarios] = await conexao.execute(
+            `SELECT id_prontuario FROM prontuario
+             WHERE id_paciente = ?
+             ORDER BY data DESC, id_prontuario DESC
+             LIMIT 1`,
+            [id_paciente]
+        );
+        const idProntuario = prontuarios[0]?.id_prontuario ?? null;
+
         const [resultado] = await conexao.execute(
             `INSERT INTO consulta
-            (id_paciente, id_profissional, data, horario, status_consulta, observacoes)
-            VALUES (?, ?, ?, ?, ?, ?)`,
+            (id_prontuario, id_paciente, id_profissional, data, horario, status_consulta, observacoes)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
             [
+                idProntuario,
                 id_paciente,
                 id_profissional,
                 data,
@@ -58,7 +68,7 @@ router.post("/agendar", async (req, res) => {
                 observacoes || null
             ]
         );
-
+        
         const idConsulta = resultado.insertId;
 
         await conexao.execute(
