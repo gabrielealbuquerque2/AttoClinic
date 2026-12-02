@@ -65,6 +65,15 @@ export default function Cadastro() {
   return (
     <AuthLayout>
       <Form onSubmit={handleCadastro}>
+        <Button
+          type="button"
+          variant="link"
+          className="p-0 mb-3 text-decoration-none text-secondary"
+          onClick={() => navigate('/login')}
+        >
+          ← Voltar para login
+        </Button>
+
         <h2>Cadastro</h2>
 
         {error && (
